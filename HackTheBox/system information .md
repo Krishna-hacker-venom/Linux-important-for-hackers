@@ -155,6 +155,43 @@ A tester sees possible privilege escalation. An administrator sees permissions t
 
 </details>
 
+### ID ranges
+
+Every user has a **UID** and every group has a **GID**. The number hints at what kind of account it is.
+
+```mermaid
+flowchart LR
+    A["0<br/>root"] --- B["1 to 999<br/>system accounts"] --- C["1000 to 59999<br/>regular users"] --- D["65534<br/>nobody"]
+```
+
+| UID / GID | Used for | Examples |
+|-----------|----------|----------|
+| `0` | The `root` user and group | `root` |
+| `1` to `99` | Fixed system accounts and groups | `adm` (4), `sudo` (27) |
+| `100` to `999` | System accounts created as software is installed | `lpadmin` (116), `sambashare` (126) |
+| `1000` to `59999` | Regular users and groups | `cry0l1t3` (1000), `hackthebox` (1337) |
+| `65534` | Account with minimal rights | `nobody` |
+
+> These are the **Debian and Ubuntu** defaults. Other distributions can differ, and group numbers such as `27` for `sudo` are not the same everywhere.
+
+<details>
+<summary><b>🧪 Try it: check the ranges on your system</b></summary>
+
+```bash
+grep -E '^(SYS_)?[UG]ID_(MIN|MAX)' /etc/login.defs   # configured ranges
+id -u                                                # your UID
+awk -F: '$3 >= 1000 && $3 < 65534 {print $3, $1}' /etc/passwd   # regular users
+```
+
+</details>
+
+<details>
+<summary><b>❓ Quick check: which UID does root have?</b></summary>
+
+`0`. The system grants root's powers based on this number, not on the name.
+
+</details>
+
 ---
 
 ## 🧬 uname
